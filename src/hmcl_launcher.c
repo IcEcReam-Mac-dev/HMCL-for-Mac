@@ -19,6 +19,9 @@
  * 环境变量：HMCL_JAVA_HOME / HMCL_DATA_DIR / HMCL_ALLOW_MULTI
  * 诊断：--launcher-check（打印环境后退出）
  *       --env-probe（用 java -version 验证 DYLD 注入是否抵达 java，随后退出）
+ *
+ * 编译时定义 MACOS_NATIVE_TITLEBAR 时，表示 HMCL.jar 已打过 macOS 原生标题栏
+ * 补丁，此时自动追加 -Dhmcl.self_integrity_check.disable=true 以跳过本体校验。
  */
 
 #include <stdio.h>
@@ -332,6 +335,9 @@ int main(int argc, char *argv[]) {
     args[k++] = a_hmcl_home;
     args[k++] = "-Dfile.encoding=UTF-8";
     args[k++] = "-Djdk.attach.allowAttachSelf=true";
+#ifdef MACOS_NATIVE_TITLEBAR
+    args[k++] = "-Dhmcl.self_integrity_check.disable=true";
+#endif
     args[k++] = "-Xdock:name=HMCL";
     snprintf(a_icon, sizeof a_icon, "-Xdock:icon=%s", g_icon);
     args[k++] = a_icon;

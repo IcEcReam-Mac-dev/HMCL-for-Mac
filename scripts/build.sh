@@ -21,15 +21,17 @@ BUILD_DIR="${BUILD_DIR:-$ROOT/build}"
 VENDOR_DIR="${VENDOR_DIR:-$ROOT/vendor}"
 APP="$BUILD_DIR/$APP_NAME.app"
 FROM_APP=""
+NATIVE_TITLEBAR=0
 
 usage() {
   cat <<'EOF'
-用法: build.sh [--from <已有 HMCL.app 路径> | --vendor <素材目录>] [--out <输出 .app 路径>]
+用法: build.sh [--from <已有 HMCL.app 路径> | --vendor <素材目录>] [--out <输出 .app 路径>] [--native-titlebar]
 
-  --from PATH    从已有的 HMCL.app/Contents/Resources 只读提取 HMCL.jar 与 JavaFX
-  --vendor DIR   从 DIR/HMCL.jar 与 DIR/javafx/*.jar 读取（默认 ./vendor）
-  --out PATH     覆盖输出 .app 路径（默认 ./build/HMCL-LSFGMac.app）
-  -h, --help     显示帮助
+  --from PATH         从已有的 HMCL.app/Contents/Resources 只读提取 HMCL.jar 与 JavaFX
+  --vendor DIR        从 DIR/HMCL.jar 与 DIR/javafx/*.jar 读取（默认 ./vendor）
+  --out PATH          覆盖输出 .app 路径（默认 ./build/HMCL-LSFGMac.app）
+  --native-titlebar   打补丁启用 macOS 原生红绿灯（StageStyle.UNIFIED + 隐藏自绘按钮）
+  -h, --help          显示帮助
 
 环境变量：APP_NAME, APP_VERSION, BUILD_DIR, VENDOR_DIR, HMCL_JAVA_HOME
 EOF
@@ -40,6 +42,7 @@ while [ $# -gt 0 ]; do
     --from)   FROM_APP="${2:?--from 需要路径}"; shift 2 ;;
     --vendor) VENDOR_DIR="${2:?--vendor 需要路径}"; shift 2 ;;
     --out)    APP="${2:?--out 需要路径}"; shift 2 ;;
+    --native-titlebar) NATIVE_TITLEBAR=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "未知参数: $1" >&2; usage; exit 1 ;;
   esac
@@ -85,14 +88,25 @@ echo "[1/5] 编译原生启动器..."
 if [ -n "${HMCL_JAVA_HOME:-}" ]; then
   echo "  注意：HMCL_JAVA_HOME 仅影响运行时，构建使用 clang。"
 fi
-clang -O2 -Wall -Wextra -o "$CONTENTS/MacOS/$APP_NAME" "$ROOT/src/hmcl_launcher.c"
+CFLAGS=()
+if [ "$NATIVE_TITLEBAR" = "1" ]; then
+  CFLAGS+=(-DMACOS_NATIVE_TITLEBAR)
+fi
+clang -O2 -Wall -Wextra "${CFLAGS[@]}" -o "$CONTENTS/MacOS/$APP_NAME" "$ROOT/src/hmcl_launcher.c"
 
 echo "[2/5] 生成 Info.plist..."
 sed -e "s/__APP_NAME__/$APP_NAME/g" -e "s/__APP_VERSION__/$APP_VERSION/g" \
   "$ROOT/Info.plist" > "$CONTENTS/Info.plist"
 
 echo "[3/5] 复制上游素材与图标..."
-cp "$JAR_SRC" "$CONTENTS/Resources/HMCL.jar"
+if [ "$NATIVE_TITLEBAR" = "1" ]; then
+  echo "  应用 macOS 原生标题栏补丁..."
+  python3 "$ROOT/scripts/patch_macos_titlebar.py" \
+    --input "$JAR_SRC" --output "$BUILD_DIR/HMCL-native.jar" --style UNIFIED
+  cp "$BUILD_DIR/HMCL-native.jar" "$CONTENTS/Resources/HMCL.jar"
+else
+  cp "$JAR_SRC" "$CONTENTS/Resources/HMCL.jar"
+fi
 for f in "${FX_JARS[@]}"; do
   cp "$FX_SRC/$f" "$CONTENTS/Resources/javafx/$f"
 done

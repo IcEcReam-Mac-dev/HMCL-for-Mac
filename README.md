@@ -28,8 +28,9 @@
 ├── NOTICE.md                  # 上游与第三方组件致谢
 ├── src/hmcl_launcher.c        # 自研原生启动器（GPLv3）
 ├── assets/                    # 图标（来自上游 HMCL）
-├── scripts/build.sh           # 生成干净 .app 骨架 + ad-hoc 签名 + 隐私自检
-└── scripts/release.sh         # 生成 Release zip 与 SHA256
+├── scripts/build.sh                  # 生成干净 .app 骨架 + ad-hoc 签名 + 隐私自检
+├── scripts/release.sh                # 生成 Release zip 与 SHA256
+└── scripts/patch_macos_titlebar.py   # macOS 原生红绿灯补丁（可选）
 ```
 
 `vendor/`、`build/`、`dist/`、`data/`、`modpacks/` 均由 `.gitignore` 排除，**不要提交**。
@@ -68,6 +69,28 @@ JavaFX 文件名必须与 `src/hmcl_launcher.c` 中一致：
 ```
 
 输出约 18 MB 的 `dist/HMCL-LSFGMac-3.16.4-lsfg1-arm64.zip` 及 `.sha256` 校验文件。
+
+## macOS 原生标题栏（红绿灯）
+
+HMCL 3.16.4 在 `Decorator` 构造函数中写死了 `StageStyle.UNDECORATED`，窗口完全不用系统装饰，因此 macOS 上不会显示左上角红绿灯，且设置里没有对应开关。
+
+加 `--native-titlebar` 即可启用原生红绿灯：
+
+```bash
+./scripts/build.sh --from /Applications/HMCL.app --native-titlebar
+# 或生成对应的 Release 包：
+./scripts/release.sh --from /Applications/HMCL.app --native-titlebar
+```
+
+补丁原理（`scripts/patch_macos_titlebar.py`）：
+
+1. **原生红绿灯**：主窗口样式被两处设死——`Decorator` 的 `StageStyle.UNDECORATED` 与 `Controllers.initialize` 的 `StageStyle.TRANSPARENT`（后者覆盖前者）。补丁在常量池末尾追加 `UNIFIED`，并把这两个 `StageStyle` 字段引用重定向过去（不改任何现有 Utf8 常量，避免误伤共用的 `Color.TRANSPARENT`）。
+2. **壁纸铺满**：`DecoratorSkin.lambda$new$6` 计算壁纸高度时会减去标题栏高度，补丁把取标题栏高度的字节码换成 `dconst_0`，让壁纸铺满整个窗口。
+3. **圆角**：`DecoratorSkin` 构造函数给内容层设了 8px 自绘圆角，补丁把 `setArcWidth/setArcHeight` 的参数改为 0，交给 macOS 原生窗口圆角接管。
+4. **CSS 样式**（追加到 `assets/css/root.css`）：彻底禁用 HMCL 自绘的右上角窗口按钮（尺寸归零 + `visibility: hidden` + 鼠标穿透，避免误触）；标题栏透明露出壁纸、内容区盖半透明磨砂白雾形成分隔；隐藏重复标题文字，保留二级页面的返回/刷新按钮；去掉黑边阴影。
+5. **完整性校验**：编译时定义 `MACOS_NATIVE_TITLEBAR`，启动器自动追加 `-Dhmcl.self_integrity_check.disable=true`，跳过修改后的 jar 本体校验。
+
+若希望用完整系统标题栏（含系统标题文字）而非融合式标题栏，可运行 `python3 scripts/patch_macos_titlebar.py --input ... --output ... --style DECORATED`。
 
 ## 安装与首次运行
 

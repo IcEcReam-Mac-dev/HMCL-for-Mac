@@ -1,0 +1,25 @@
+name: Build native launcher
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: macos-14  # Apple Silicon (arm64)
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile native launcher
+        run: |
+          mkdir -p build
+          clang -O2 -Wall -Wextra -o build/HMCL-LSFGMac src/hmcl_launcher.c
+          file build/HMCL-LSFGMac
+          ./build/HMCL-LSFGMac --launcher-check
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HMCL-LSFGMac-native-launcher
+          path: build/HMCL-LSFGMac

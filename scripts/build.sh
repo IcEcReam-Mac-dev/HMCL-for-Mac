@@ -1,5 +1,5 @@
 #!/bin/bash
-# 构建干净的 HMCL-LSFGMac.app 骨架（不含账号、存档、整合包）。
+# 构建干净的 HMCL for Mac.app 骨架（不含账号、存档、整合包）。
 #
 # 用法：
 #   ./scripts/build.sh --from /Applications/HMCL.app      # 从本机已有安装提取上游素材
@@ -15,7 +15,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP_NAME="${APP_NAME:-HMCL-LSFGMac}"
+APP_NAME="${APP_NAME:-HMCL for Mac}"
 APP_VERSION="${APP_VERSION:-3.16.4-lsfg1}"
 BUILD_DIR="${BUILD_DIR:-$ROOT/build}"
 VENDOR_DIR="${VENDOR_DIR:-$ROOT/vendor}"
@@ -29,7 +29,7 @@ usage() {
 
   --from PATH         从已有的 HMCL.app/Contents/Resources 只读提取 HMCL.jar 与 JavaFX
   --vendor DIR        从 DIR/HMCL.jar 与 DIR/javafx/*.jar 读取（默认 ./vendor）
-  --out PATH          覆盖输出 .app 路径（默认 ./build/HMCL-LSFGMac.app）
+  --out PATH          覆盖输出 .app 路径（默认 ./build/HMCL for Mac.app）
   --native-titlebar   打补丁启用 macOS 原生红绿灯（StageStyle.UNIFIED + 隐藏自绘按钮）
   -h, --help          显示帮助
 

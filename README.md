@@ -1,4 +1,4 @@
-# HMCL-LSFGMac
+# HMCL for Mac
 
 An unofficial **macOS arm64 custom build of [Hello Minecraft! Launcher](https://github.com/HMCL-dev/HMCL) 3.16.4**, bundled with a custom native launcher that lets MetalFrame / LSFG `DYLD_INSERT_LIBRARIES` injection pass through to HMCL and the game processes it spawns.
 
@@ -68,7 +68,7 @@ JavaFX filenames must match the hardcoded names in `src/hmcl_launcher.c`:
 ./scripts/release.sh --from /Applications/HMCL.app
 ```
 
-Outputs `dist/HMCL-LSFGMac-3.16.4-lsfg1-arm64.zip` (~18 MB) plus a `.sha256` checksum file.
+Outputs `dist/HMCL-for-Mac-3.16.4-lsfg1-arm64.zip` (~18 MB) plus a `.sha256` checksum file.
 
 ## macOS Native Titlebar (Traffic Lights)
 
@@ -95,9 +95,9 @@ To use a full system titlebar (including a system title) instead of the unified 
 ## Installation & First Run
 
 ```bash
-cp -R build/HMCL-LSFGMac.app /Applications/
-xattr -cr "/Applications/HMCL-LSFGMac.app"   # ad-hoc signed, not notarized: remove quarantine attribute
-open "/Applications/HMCL-LSFGMac.app"
+cp -R "build/HMCL for Mac.app" /Applications/
+xattr -cr "/Applications/HMCL for Mac.app"   # ad-hoc signed, not notarized: remove quarantine attribute
+open "/Applications/HMCL for Mac.app"
 ```
 
 On first launch, `Contents/Resources/data` is created automatically (`.hmcl`, `hmcl-user`, `.minecraft`).
@@ -115,7 +115,7 @@ On first launch, `Contents/Resources/data` is created automatically (`.hmcl`, `h
 ## Known Limitations
 
 - **macOS arm64 + Java 21 only**: bundled JavaFX 21.0.8 is `mac-aarch64` and mounted by fixed filenames.
-- **Default data directory is `/Applications/HMCL-LSFGMac.app/Contents/Resources/data`**: standard users may not have write permission to `/Applications`. Use `HMCL_DATA_DIR` to point to a writable directory (e.g. `~/Library/Application Support/HMCL-LSFGMac/.hmcl`); note that game directory paths are resolved relative to the working directory, so keep the correct parent relationship between `.minecraft` and the data directory.
+- **Default data directory is `/Applications/HMCL for Mac.app/Contents/Resources/data`**: standard users may not have write permission to `/Applications`. Use `HMCL_DATA_DIR` to point to a writable directory (e.g. `~/Library/Application Support/HMCL for Mac/.hmcl`); note that game directory paths are resolved relative to the working directory, so keep the correct parent relationship between `.minecraft` and the data directory.
 - **Signing & notarization**: to preserve DYLD injection, `codesign` uses an ad-hoc signature without Hardened Runtime and cannot pass Apple notarization; users must run `xattr -cr` manually.
 - **Java detection**: the source checks a local Zulu path first, then falls back to `/usr/libexec/java_home`.
 - **Source TODOs**: `alert_msg` does not escape quotes in osascript strings; `--env-probe` hardcodes `"java"` as `argv[0]`; the `pgrep -f gameDir` poll before exit can run up to 12 hours and may match unrelated processes; `spawn_wait` is unused and emits one `-Wunused-function` warning at compile time (harmless).

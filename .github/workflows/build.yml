@@ -14,12 +14,12 @@ jobs:
       - name: Compile native launcher
         run: |
           mkdir -p build
-          clang -O2 -Wall -Wextra -o build/HMCL-LSFGMac src/hmcl_launcher.c
-          file build/HMCL-LSFGMac
-          ./build/HMCL-LSFGMac --launcher-check
+          clang -O2 -Wall -Wextra -o build/HMCL-for-Mac src/hmcl_launcher.c
+          file build/HMCL-for-Mac
+          ./build/HMCL-for-Mac --launcher-check
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HMCL-LSFGMac-native-launcher
-          path: build/HMCL-LSFGMac
+          name: HMCL-for-Mac-native-launcher
+          path: build/HMCL-for-Mac

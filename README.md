@@ -1,23 +1,59 @@
 # HMCL for Mac
 
-An unofficial **macOS arm64 custom build of [Hello Minecraft! Launcher](https://github.com/HMCL-dev/HMCL) 3.16.4**, bundled with a custom native launcher that lets MetalFrame / LSFG `DYLD_INSERT_LIBRARIES` injection pass through to HMCL and the game processes it spawns.
+An unofficial **macOS arm64 custom build of [Hello Minecraft! Launcher](https://github.com/HMCL-dev/HMCL) 3.16.4**, built around a custom native launcher that keeps MetalFrame / LSFG `DYLD_INSERT_LIBRARIES` injection alive from launch all the way to the Minecraft game process.
 
-> **Unofficial build**: this repository is not the official HMCL repository and does not distribute upstream `HMCL.jar`, JavaFX, modpacks, game assets, or any account data. See [License & Credits](NOTICE.md).
+> **Unofficial build**: this repository is not the official HMCL repository and does not distribute upstream `HMCL.jar`, JavaFX, modpacks, game assets, or any account data. It also does **not** bundle any frame-generation library. See [License & Credits](NOTICE.md).
 
-## Why a Native Launcher Is Needed
+## Relationship with MetalFrame / LSFG (Frame Generation)
 
-The original launch script used `/bin/bash`. Because `/bin/bash` is a SIP-protected system binary, macOS clears all `DYLD_*` environment variables on `exec`, so MetalFrame's `liblsfg_metal.dylib` injection never reaches HMCL or the game process.
+**LSFG** (Lossless Scaling Frame Generation) generates intermediate frames to raise the perceived frame rate of games. On Apple Silicon macOS, the Metal-based implementation **MetalFrame** supplies `liblsfg_metal.dylib`, which is attached to a game process at startup via `DYLD_INSERT_LIBRARIES`.
 
-The Mach-O executable compiled from `src/hmcl_launcher.c` is neither a protected system binary nor built with Hardened Runtime, so `exec` preserves `DYLD_INSERT_LIBRARIES` intact and the injection chain reaches the game.
+HMCL itself has nothing to do with frame generation — it is only the launcher that starts Java, which in turn starts Minecraft. That makes the **injection chain** the whole problem:
 
-### Launcher Features
+```
+MetalFrame / LSFG  ──(DYLD_INSERT_LIBRARIES=liblsfg_metal.dylib)──▶  HMCL for Mac (native launcher)
+                                                                       └─▶ exec java
+                                                                             └─▶ Minecraft (Metal)
+                                                                                   ▲ dylib loaded here
+```
 
-- Prefers Java 21 (matching the bundled JavaFX 21.0.8), falling back to `/usr/libexec/java_home` detection.
-- On Java 21 + arm64, mounts the bundled JavaFX via `--module-path` and skips HMCL's self-patching.
-- Single-instance lock (`flock`; bypass with `HMCL_ALLOW_MULTI=1`).
-- Writes logs to `<data>/.hmcl/logs/launcher.log`, rotating to `.1` past 1 MB.
-- Forwards `SIGTERM` / `SIGINT` to child processes; after the HMCL window closes, waits for the game process to exit before quitting so frame-generation sessions are not cut short.
-- Diagnostics: `--launcher-check` (prints environment), `--env-probe` (verifies injection reaches `java`).
+For frame generation to work, `DYLD_INSERT_LIBRARIES` must survive **every** `exec` hop from the app entry point to the game process. If any intermediate binary strips `DYLD_*` variables, the dylib never reaches Minecraft and LSFG has no effect — even though the variable was set before launching.
+
+This build exists to keep that chain unbroken. It does not bundle or patch the frame-generation library, and it does not modify `HMCL.jar` for injection purposes; it only replaces the app's launch entry point with a native executable that preserves the environment.
+
+## Why Not the Official HMCL.app?
+
+The official macOS HMCL 3.16.4 app launches Java through a `/bin/bash` script. `/bin/bash` is a **SIP-protected system binary**: when macOS `exec`s it, the dynamic loader strips all `DYLD_*` environment variables for security. So if you set `DYLD_INSERT_LIBRARIES` before opening the official app, bash drops it on the very first hop — neither HMCL nor the Java / Minecraft child process ever sees `liblsfg_metal.dylib`, and MetalFrame / LSFG cannot inject into the game.
+
+`HMCL for Mac` replaces that entry point with a Mach-O binary compiled from `src/hmcl_launcher.c`:
+
+| | Official HMCL.app | HMCL for Mac |
+| --- | --- | --- |
+| Launch entry | `/bin/bash` script (SIP-protected) | Self-compiled Mach-O (not a system binary, no Hardened Runtime) |
+| `DYLD_INSERT_LIBRARIES` | Cleared on `exec` | Inherited intact through `exec` to Java and Minecraft |
+| Frame-generation injection | Broken at the first hop | Reaches the game process |
+| Verification | None | `--launcher-check` / `--env-probe` + launcher log |
+| macOS native titlebar | Not available in 3.16.4 | Optional `--native-titlebar` patch |
+| `HMCL.jar` / data layout | Upstream 3.16.4 | Same layout, clean skeleton without accounts or saves |
+
+**Practical advantages**
+
+- **Full injection chain, verifiable**: `fork()` + `execv()` passes the complete environment to Java. `--launcher-check` prints the current `DYLD_INSERT_LIBRARIES` and `LSFGM_ENV`; `--env-probe` runs `java -version` with the full environment to confirm the injected library actually loads into Java. Java detection and `/usr/libexec/java_home` probing deliberately use a minimal environment so the injection library is not loaded into helper processes.
+- **Does not alter upstream HMCL**: `HMCL.jar`, the configuration format, and the data layout (`.hmcl`, `hmcl-user`, `.minecraft`) stay the same, so existing HMCL settings keep working and the launcher entry can be swapped back at any time.
+- **Signed in a way that preserves injection**: ad-hoc codesigning without Hardened Runtime and without notarization — the trade-off that makes `DYLD_INSERT_LIBRARIES` work at all (hence the manual `xattr -cr` in the install steps).
+- **Session-aware shutdown**: after the HMCL window closes, the launcher waits for the game process to exit before quitting (up to 12 hours), so MetalFrame does not mistake launcher exit for the end of the game session and cut off frame generation.
+- **macOS-native polish (optional)**: `--native-titlebar` enables system traffic lights, full-bleed wallpaper and native window rounding. Java 21 + bundled JavaFX 21.0.8 (aarch64), single-instance lock (`flock`, bypass with `HMCL_ALLOW_MULTI=1`), log rotation to `<data>/.hmcl/logs/launcher.log` (`.1` past 1 MB), and `SIGTERM` / `SIGINT` forwarding come standard.
+
+**Starting with frame generation**
+
+Set the variable before launching the app's executable (Finder and `open` do not forward shell environment variables to a bundled app):
+
+```bash
+DYLD_INSERT_LIBRARIES="/path/to/liblsfg_metal.dylib" \
+  "/Applications/HMCL for Mac.app/Contents/MacOS/HMCL for Mac"
+```
+
+Use the library path and any `LSFGM_ENV` value specified by your MetalFrame / LSFG installation. `LSFGM_ENV` is logged by the launcher for troubleshooting; it is not interpreted by the launcher itself.
 
 ## Repository Layout
 
@@ -109,14 +145,14 @@ On first launch, `Contents/Resources/data` is created automatically (`.hmcl`, `h
 | `HMCL_JAVA_HOME` | Specify a JDK directory, taking priority over auto-detection |
 | `HMCL_DATA_DIR` | Override the HMCL instance data directory |
 | `HMCL_ALLOW_MULTI` | Set to `1` to bypass the single-instance lock |
-| `DYLD_INSERT_LIBRARIES` | Injection library path, passed through untouched by the launcher to Java and the game process |
-| `LSFGM_ENV` | Logged to the launcher log only, for troubleshooting frame-generation setup |
+| `DYLD_INSERT_LIBRARIES` | MetalFrame / LSFG injection library path (e.g. `liblsfg_metal.dylib`); inherited intact by Java and the game process — this is the core of the build |
+| `LSFGM_ENV` | Logged by the launcher for troubleshooting frame-generation setup; not interpreted by the launcher itself |
 
 ## Known Limitations
 
 - **macOS arm64 + Java 21 only**: bundled JavaFX 21.0.8 is `mac-aarch64` and mounted by fixed filenames.
 - **Default data directory is `/Applications/HMCL for Mac.app/Contents/Resources/data`**: standard users may not have write permission to `/Applications`. Use `HMCL_DATA_DIR` to point to a writable directory (e.g. `~/Library/Application Support/HMCL for Mac/.hmcl`); note that game directory paths are resolved relative to the working directory, so keep the correct parent relationship between `.minecraft` and the data directory.
-- **Signing & notarization**: to preserve DYLD injection, `codesign` uses an ad-hoc signature without Hardened Runtime and cannot pass Apple notarization; users must run `xattr -cr` manually.
+- **Signing & notarization**: to preserve `DYLD_INSERT_LIBRARIES` injection, `codesign` uses an ad-hoc signature without Hardened Runtime and cannot pass Apple notarization; users must run `xattr -cr` manually. Do not re-sign with Hardened Runtime, or the injection chain will break again.
 - **Java detection**: the source checks a local Zulu path first, then falls back to `/usr/libexec/java_home`.
 - **Source TODOs**: `alert_msg` does not escape quotes in osascript strings; `--env-probe` hardcodes `"java"` as `argv[0]`; the `pgrep -f gameDir` poll before exit can run up to 12 hours and may match unrelated processes; `spawn_wait` is unused and emits one `-Wunused-function` warning at compile time (harmless).
 

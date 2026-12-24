@@ -1,4 +1,4 @@
-HMCL-LSFGMac Additional Terms (under GPLv3 Section 7 of upstream Hello Minecraft! Launcher)
+HMCL for Mac Additional Terms (under GPLv3 Section 7 of upstream Hello Minecraft! Launcher)
 ==========================================================================
 
 This software is based on Hello Minecraft! Launcher (https://github.com/HMCL-dev/HMCL)
@@ -6,8 +6,8 @@ and adds the following terms under GPLv3 Section 7:
 
 1. When distributing a modified version of this software, you must reasonably change
    the software name or version number to distinguish it from the original
-   (under GPLv3, 7(c)). The default name HMCL-LSFGMac, version 3.16.4-lsfg1, and
-   Bundle Identifier local.hmcl-lsfgmac.launcher serve this purpose; further modified
+   (under GPLv3, 7(c)). The default name HMCL for Mac, version 3.16.4-lsfg1, and
+   Bundle Identifier local.hmcl-for-mac.launcher serve this purpose; further modified
    distributions must continue to change the name or version number.
 2. You must not remove copyright notices displayed by the software (under GPLv3, 7(b)).
 

@@ -8,7 +8,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP_NAME="${APP_NAME:-HMCL-LSFGMac}"
+APP_NAME="${APP_NAME:-HMCL for Mac}"
 APP_VERSION="${APP_VERSION:-3.16.4-lsfg1}"
 BUILD_DIR="${BUILD_DIR:-$ROOT/build}"
 DIST_DIR="${DIST_DIR:-$ROOT/dist}"
@@ -17,7 +17,8 @@ APP="$BUILD_DIR/$APP_NAME.app"
 mkdir -p "$DIST_DIR"
 bash "$ROOT/scripts/build.sh" "$@"
 
-ZIP="$DIST_DIR/$APP_NAME-$APP_VERSION-arm64.zip"
+ZIP_NAME="${APP_NAME// /-}"
+ZIP="$DIST_DIR/$ZIP_NAME-$APP_VERSION-arm64.zip"
 SHA="$ZIP.sha256"
 rm -f "$ZIP" "$SHA"
 

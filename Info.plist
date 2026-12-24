@@ -11,7 +11,7 @@
 	<key>CFBundleIconFile</key>
 	<string>hmcl</string>
 	<key>CFBundleIdentifier</key>
-	<string>local.hmcl-lsfgmac.launcher</string>
+	<string>local.hmcl-for-mac.launcher</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>

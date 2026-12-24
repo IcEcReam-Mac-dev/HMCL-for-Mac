@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>zh_CN</string>
+	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>__APP_NAME__</string>
 	<key>CFBundleExecutable</key>
@@ -27,7 +27,7 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>11.0</string>
 	<key>NSDocumentsFolderUsageDescription</key>
-	<string>本启动器需要访问“文稿”文件夹，以读取启动器配置和 Minecraft 游戏目录。</string>
+	<string>This launcher needs access to the Documents folder to read launcher configuration and Minecraft game directories.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSSupportsAutomaticGraphicsSwitching</key>

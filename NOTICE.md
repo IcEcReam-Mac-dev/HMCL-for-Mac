@@ -8,7 +8,7 @@ This project is **not** an official release of Hello Minecraft! Launcher. It is 
   - License: GPLv3, with the following additional terms under GPLv3 Section 7:
     - Modified distributions must change the software name or version number in a reasonable manner to distinguish them from the original (7(c)).
     - Copyright notices displayed by the software must not be removed (7(b)).
-  - This repository satisfies 7(c) via `APP_NAME=HMCL-LSFGMac`, `APP_VERSION=3.16.4-lsfg1`, and a modified Bundle Identifier, and satisfies 7(b) by preserving upstream copyright notices.
+  - This repository satisfies 7(c) via `APP_NAME=HMCL for Mac`, `APP_VERSION=3.16.4-lsfg1`, and a modified Bundle Identifier (`local.hmcl-for-mac.launcher`), and satisfies 7(b) by preserving upstream copyright notices.
   - Upstream `HMCL.jar` also contains separate license texts for bundled components such as nanohttpd; these must remain inside the original jar and must not be stripped when redistributing.
 
 ## Third-Party Components Distributed With Builds

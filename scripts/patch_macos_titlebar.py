@@ -42,7 +42,7 @@ STYLE_TARGETS = [
 
 MACOS_CSS = """
 
-/* ===== HMCL-LSFGMac: macOS native title bar integration ===== */
+/* ===== HMCL for Mac: macOS native title bar integration ===== */
 /* 右上角 HMCL 自绘的窗口按钮（帮助/最小化/关闭）彻底禁用：
    尺寸归零 + visibility hidden + 鼠标穿透，避免不可见时误触。
    窗口控制改由系统原生红绿灯承担。 */
@@ -370,7 +370,7 @@ def main():
         skin_data = patch_window_clip_radius(skin_data)
         patched[DECORATOR_SKIN_CLASS] = skin_data
         css = zin.read(ROOT_CSS) if ROOT_CSS in names else None
-        if css is not None and not args.no_css and b"HMCL-LSFGMac: macOS native title bar" not in css:
+        if css is not None and not args.no_css and b"HMCL for Mac: macOS native title bar" not in css:
             css = css + MACOS_CSS.encode("utf-8")
 
         with zipfile.ZipFile(args.output, "w") as zout:

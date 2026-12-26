@@ -106,7 +106,7 @@ JavaFX 文件名必须与 `src/hmcl_launcher.c` 中写死的名称一致：
 ./scripts/release.sh --from /Applications/HMCL.app
 ```
 
-输出 `dist/HMCL-for-Mac-3.16.4-lsfg1-arm64.zip`（约 18 MB）以及一个 `.sha256` 校验文件。
+输出 `dist/HMCL-for-Mac-3.16.4-lsfg2-arm64.zip`（约 18 MB）以及一个 `.sha256` 校验文件。
 
 ## macOS 原生标题栏（红绿灯按钮）
 
@@ -160,7 +160,7 @@ open "/Applications/HMCL for Mac.app"
 
 ## 许可
 
-遵循 [GPLv3 + 上游第 7 条附加条款](LICENSE)。由 `scripts/release.sh` 生成的 Release 包会包含 `HMCL.jar`、OpenJFX jar、`LICENSE`、`NOTICE.md` 与 `licenses/OpenJFX-GPLv2-CE.txt`；被修改的 jar 内含 `META-INF/MODIFIED-NOTICE.txt`。再分发修改版时，请继续调整软件名称或版本号并保留上游版权声明；修改详情与书面源码要约见 [NOTICE.md](NOTICE.md)。此前发布的 `3.16.4-lsfg1` 包早于本打包规范，重新发布前必须用脚本重建。
+遵循 [GPLv3 + 上游第 7 条附加条款](LICENSE)。由 `scripts/release.sh` 生成的 Release 包会包含 `HMCL.jar`、OpenJFX jar、`LICENSE`、`NOTICE.md` 与 `licenses/OpenJFX-GPLv2-CE.txt`；被修改的 jar 内含 `META-INF/MODIFIED-NOTICE.txt`。再分发修改版时，请继续调整软件名称或版本号并保留上游版权声明；修改详情与书面源码要约见 [NOTICE.md](NOTICE.md)。
 
 ## 发版前检查清单
 

@@ -106,7 +106,7 @@ JavaFX filenames must match the hardcoded names in `src/hmcl_launcher.c`:
 ./scripts/release.sh --from /Applications/HMCL.app
 ```
 
-Outputs `dist/HMCL-for-Mac-3.16.4-lsfg1-arm64.zip` (~18 MB) plus a `.sha256` checksum file.
+Outputs `dist/HMCL-for-Mac-3.16.4-lsfg2-arm64.zip` (~18 MB) plus a `.sha256` checksum file.
 
 ## macOS Native Titlebar (Traffic Lights)
 
@@ -160,7 +160,7 @@ On first launch, `Contents/Resources/data` is created automatically (`.hmcl`, `h
 
 ## License
 
-Licensed under [GPLv3 + upstream Section 7 additional terms](LICENSE). Release packages built by `scripts/release.sh` include `HMCL.jar`, OpenJFX jars, `LICENSE`, `NOTICE.md` and `licenses/OpenJFX-GPLv2-CE.txt`; modified jars carry `META-INF/MODIFIED-NOTICE.txt`. When redistributing modified builds, keep adjusting the software name or version number and preserve upstream copyright notices; see [NOTICE.md](NOTICE.md) for the modification details and written source offer. The previously published `3.16.4-lsfg1` package predates this packaging and must be rebuilt before republishing.
+Licensed under [GPLv3 + upstream Section 7 additional terms](LICENSE). Release packages built by `scripts/release.sh` include `HMCL.jar`, OpenJFX jars, `LICENSE`, `NOTICE.md` and `licenses/OpenJFX-GPLv2-CE.txt`; modified jars carry `META-INF/MODIFIED-NOTICE.txt`. When redistributing modified builds, keep adjusting the software name or version number and preserve upstream copyright notices; see [NOTICE.md](NOTICE.md) for the modification details and written source offer.
 
 ## Pre-Release Checklist
 

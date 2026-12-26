@@ -25,11 +25,6 @@ The release package does **not** contain modpacks, Minecraft game assets
 credentials, saves, or any frame-generation library (`liblsfg_metal.dylib` and
 the MetalFrame/LSFG runtime are supplied by the user).
 
-> Releases named `3.16.4-lsfg1` were published before this notice was corrected
-> and did not include the root license files. Rebuild with
-> `./scripts/release.sh` before republishing; do not treat `3.16.4-lsfg1` as the
-> current packaging standard.
-
 ## Upstream project
 
 - **Hello Minecraft! Launcher (HMCL)** - https://github.com/HMCL-dev/HMCL
@@ -41,7 +36,7 @@ the MetalFrame/LSFG runtime are supplied by the user).
     - "You must not remove the copyright declaration displayed in the software.
       Under GPLv3, 7(b)."
   - This repository satisfies 7(c) by using a distinct bundle display name,
-    version (`3.16.4-lsfg1` or later), and bundle identifier, and satisfies 7(b)
+    version (`3.16.4-lsfg2` or later), and bundle identifier, and satisfies 7(b)
     by preserving the copyright declarations in HMCL and in `Info.plist`.
   - Upstream `HMCL.jar` contains separate license texts for bundled components
     (for example nanohttpd, JNA, jsoup). Those files must remain in the jar.

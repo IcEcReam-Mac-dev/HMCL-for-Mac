@@ -16,7 +16,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP_NAME="${APP_NAME:-HMCL for Mac}"
-APP_VERSION="${APP_VERSION:-3.16.4-lsfg1}"
+APP_VERSION="${APP_VERSION:-3.16.4-lsfg2}"
 BUILD_DIR="${BUILD_DIR:-$ROOT/build}"
 VENDOR_DIR="${VENDOR_DIR:-$ROOT/vendor}"
 APP="$BUILD_DIR/$APP_NAME.app"

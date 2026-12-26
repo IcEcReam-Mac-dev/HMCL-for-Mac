@@ -4,7 +4,7 @@
 
 An unofficial **macOS arm64 custom build of [Hello Minecraft! Launcher](https://github.com/HMCL-dev/HMCL) 3.16.4**, built around a custom native launcher that keeps MetalFrame / LSFG `DYLD_INSERT_LIBRARIES` injection alive from launch all the way to the Minecraft game process.
 
-> **Unofficial build**: this repository is not the official HMCL repository and does not distribute upstream `HMCL.jar`, JavaFX, modpacks, game assets, or any account data. It also does **not** bundle any frame-generation library. See [License & Credits](NOTICE.md).
+> **Unofficial build**: this repository is not the official HMCL repository. Built Release packages **do** contain `HMCL.jar` (upstream 3.16.4, or a UI-patched build when `--native-titlebar` is used) and three OpenJFX 21.0.8 jars, together with their license texts. Releases do **not** contain modpacks, game assets, account data, or any frame-generation library. See [NOTICE.md](NOTICE.md) for the exact inventory, modification notice and source offer.
 
 ## Relationship with MetalFrame / LSFG (Frame Generation)
 
@@ -21,7 +21,7 @@ MetalFrame / LSFG  ──(DYLD_INSERT_LIBRARIES=liblsfg_metal.dylib)──▶  H
 
 For frame generation to work, `DYLD_INSERT_LIBRARIES` must survive **every** `exec` hop from the app entry point to the game process. If any intermediate binary strips `DYLD_*` variables, the dylib never reaches Minecraft and LSFG has no effect — even though the variable was set before launching.
 
-This build exists to keep that chain unbroken. It does not bundle or patch the frame-generation library, and it does not modify `HMCL.jar` for injection purposes; it only replaces the app's launch entry point with a native executable that preserves the environment.
+This build exists to keep that chain unbroken. It does not bundle or patch the frame-generation library, and it does not patch `HMCL.jar` for injection purposes; it only replaces the app's launch entry point with a native executable that preserves the environment. The optional `--native-titlebar` build does modify UI-only classes of `HMCL.jar` (documented in [NOTICE.md](NOTICE.md)); release packages built with it carry a modification notice inside the jar and in `META-INF/MODIFIED-NOTICE.txt`.
 
 ## Why Not the Official HMCL.app?
 
@@ -41,7 +41,7 @@ The official macOS HMCL 3.16.4 app launches Java through a `/bin/bash` script. `
 **Practical advantages**
 
 - **Full injection chain, verifiable**: `fork()` + `execv()` passes the complete environment to Java. `--launcher-check` prints the current `DYLD_INSERT_LIBRARIES` and `LSFGM_ENV`; `--env-probe` runs `java -version` with the full environment to confirm the injected library actually loads into Java. Java detection and `/usr/libexec/java_home` probing deliberately use a minimal environment so the injection library is not loaded into helper processes.
-- **Does not alter upstream HMCL**: `HMCL.jar`, the configuration format, and the data layout (`.hmcl`, `hmcl-user`, `.minecraft`) stay the same, so existing HMCL settings keep working and the launcher entry can be swapped back at any time.
+- **Keeps HMCL usable and unaltered for injection**: `HMCL.jar`, the configuration format, and the data layout (`.hmcl`, `hmcl-user`, `.minecraft`) stay compatible, so existing HMCL settings keep working and the launcher entry can be swapped back at any time. With `--native-titlebar`, only UI classes and `root.css` are patched (see [NOTICE.md](NOTICE.md)).
 - **Signed in a way that preserves injection**: ad-hoc codesigning without Hardened Runtime and without notarization — the trade-off that makes `DYLD_INSERT_LIBRARIES` work at all (hence the manual `xattr -cr` in the install steps).
 - **Session-aware shutdown**: after the HMCL window closes, the launcher waits for the game process to exit before quitting (up to 12 hours), so MetalFrame does not mistake launcher exit for the end of the game session and cut off frame generation.
 - **macOS-native polish (optional)**: `--native-titlebar` enables system traffic lights, full-bleed wallpaper and native window rounding. Java 21 + bundled JavaFX 21.0.8 (aarch64), single-instance lock (`flock`, bypass with `HMCL_ALLOW_MULTI=1`), log rotation to `<data>/.hmcl/logs/launcher.log` (`.1` past 1 MB), and `SIGTERM` / `SIGINT` forwarding come standard.
@@ -160,10 +160,11 @@ On first launch, `Contents/Resources/data` is created automatically (`.hmcl`, `h
 
 ## License
 
-Licensed under [GPLv3 + upstream Section 7 additional terms](LICENSE). When redistributing modified builds, keep adjusting the software name or version number and preserve upstream copyright notices; see [NOTICE.md](NOTICE.md).
+Licensed under [GPLv3 + upstream Section 7 additional terms](LICENSE). Release packages built by `scripts/release.sh` include `HMCL.jar`, OpenJFX jars, `LICENSE`, `NOTICE.md` and `licenses/OpenJFX-GPLv2-CE.txt`; modified jars carry `META-INF/MODIFIED-NOTICE.txt`. When redistributing modified builds, keep adjusting the software name or version number and preserve upstream copyright notices; see [NOTICE.md](NOTICE.md) for the modification details and written source offer. The previously published `3.16.4-lsfg1` package predates this packaging and must be rebuilt before republishing.
 
 ## Pre-Release Checklist
 
 - [ ] `git status` shows no `data/`, `modpacks/`, `vendor/`, `*.zip`, or `accounts.json`
 - [ ] `git remote -v` points to your own GitHub repository before `git push`
-- [ ] Release assets contain only `dist/*.zip` and its `.sha256`, along with upstream HMCL and OpenJFX license notices
+- [ ] Release assets contain only `dist/*.zip` and its `.sha256`; `scripts/release.sh` verifies that `LICENSE`, `NOTICE.md` and `licenses/OpenJFX-GPLv2-CE.txt` are inside the zip
+- [ ] If built with `--native-titlebar`, the jar contains `META-INF/MODIFIED-NOTICE.txt` and the modification date matches the release notes

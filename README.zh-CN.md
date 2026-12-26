@@ -4,7 +4,7 @@
 
 [Hello Minecraft! Launcher](https://github.com/HMCL-dev/HMCL) 3.16.4 的**非官方 macOS arm64 定制构建**，核心是一个自定义原生启动器：让 MetalFrame / LSFG 的 `DYLD_INSERT_LIBRARIES` 注入从启动一路存活到 Minecraft 游戏进程。
 
-> **非官方构建**：本仓库不是 HMCL 官方仓库，不分发上游 `HMCL.jar`、JavaFX、整合包、游戏资源或任何账号数据，也**不捆绑任何帧生成库**。详见 [许可与致谢](NOTICE.md)。
+> **非官方构建**：本仓库不是 HMCL 官方仓库。构建出的 Release 包**确实包含** `HMCL.jar`（上游 3.16.4；使用 `--native-titlebar` 时为修改过 UI 的构建）和三个 OpenJFX 21.0.8 jar，并随附对应许可证文本；Release 不含整合包、游戏资源、账号数据或任何帧生成库。准确清单、修改说明与源码要约见 [NOTICE.md](NOTICE.md)。
 
 ## 与 MetalFrame / LSFG（帧生成）的关系
 
@@ -21,7 +21,7 @@ MetalFrame / LSFG  ──(DYLD_INSERT_LIBRARIES=liblsfg_metal.dylib)──▶  H
 
 要让帧生成生效，`DYLD_INSERT_LIBRARIES` 必须挺过从 app 入口到游戏进程的**每一次** `exec`。只要中间任何一个二进制把 `DYLD_*` 变量清掉，dylib 就到不了 Minecraft，LSFG 完全没有效果——哪怕你在启动前已经把变量设好了。
 
-本构建的存在就是为了让这条链不断。它不捆绑也不修改帧生成库，也不为了注入去改 `HMCL.jar`；它只是把 app 的启动入口换成一个能保留环境变量的原生可执行文件。
+本构建的存在就是为了让这条链不断。它不捆绑也不修改帧生成库，也不为了注入去改 `HMCL.jar`；它只是把 app 的启动入口换成一个能保留环境变量的原生可执行文件。可选的 `--native-titlebar` 构建会修改 `HMCL.jar` 中仅涉及界面的类（详见 [NOTICE.md](NOTICE.md)），这类发布包的 jar 内会带有 `META-INF/MODIFIED-NOTICE.txt` 修改声明。
 
 ## 为什么不用官方 HMCL.app？
 
@@ -41,7 +41,7 @@ MetalFrame / LSFG  ──(DYLD_INSERT_LIBRARIES=liblsfg_metal.dylib)──▶  H
 **实际优势**
 
 - **注入链完整且可验证**：`fork()` + `execv()` 把完整环境传给 Java。`--launcher-check` 打印当前的 `DYLD_INSERT_LIBRARIES` 与 `LSFGM_ENV`；`--env-probe` 用完整环境跑一次 `java -version`，确认注入库确实加载进了 Java。Java 探测与 `/usr/libexec/java_home` 探测则刻意使用最小环境，避免把注入库加载进辅助进程。
-- **不改动上游 HMCL**：`HMCL.jar`、配置格式和数据布局（`.hmcl`、`hmcl-user`、`.minecraft`）都保持不变，因此已有的 HMCL 设置继续可用，启动入口也可以随时换回官方版。
+- **保持 HMCL 可用且不为注入改动**：`HMCL.jar`、配置格式和数据布局（`.hmcl`、`hmcl-user`、`.minecraft`）保持兼容，因此已有的 HMCL 设置继续可用，启动入口也可以随时换回官方版。使用 `--native-titlebar` 时仅修改 UI 相关类和 `root.css`（详见 [NOTICE.md](NOTICE.md)）。
 - **签名方式为注入让路**：ad-hoc 签名，不启用 Hardened Runtime，也不做公证——这是 `DYLD_INSERT_LIBRARIES` 能工作的代价（所以安装步骤里要手动 `xattr -cr`）。
 - **会话感知的退出**：HMCL 窗口关闭后，启动器会等待游戏进程退出再退出（最长 12 小时），避免 MetalFrame 把启动器退出误判为游戏会话结束而切断帧生成。
 - **macOS 原生打磨（可选）**：`--native-titlebar` 启用系统红绿灯按钮、铺满的壁纸与原生窗口圆角。Java 21 + 捆绑的 JavaFX 21.0.8（aarch64）、单实例锁（`flock`，可用 `HMCL_ALLOW_MULTI=1` 绕过）、日志轮转（`<data>/.hmcl/logs/launcher.log`，超过 1 MB 转为 `.1`）以及 `SIGTERM` / `SIGINT` 转发都是标配。
@@ -160,10 +160,11 @@ open "/Applications/HMCL for Mac.app"
 
 ## 许可
 
-遵循 [GPLv3 + 上游第 7 条附加条款](LICENSE)。再分发修改版时，请继续调整软件名称或版本号，并保留上游版权声明；详见 [NOTICE.md](NOTICE.md)。
+遵循 [GPLv3 + 上游第 7 条附加条款](LICENSE)。由 `scripts/release.sh` 生成的 Release 包会包含 `HMCL.jar`、OpenJFX jar、`LICENSE`、`NOTICE.md` 与 `licenses/OpenJFX-GPLv2-CE.txt`；被修改的 jar 内含 `META-INF/MODIFIED-NOTICE.txt`。再分发修改版时，请继续调整软件名称或版本号并保留上游版权声明；修改详情与书面源码要约见 [NOTICE.md](NOTICE.md)。此前发布的 `3.16.4-lsfg1` 包早于本打包规范，重新发布前必须用脚本重建。
 
 ## 发版前检查清单
 
 - [ ] `git status` 中没有 `data/`、`modpacks/`、`vendor/`、`*.zip` 或 `accounts.json`
 - [ ] `git push` 之前，`git remote -v` 指向你自己的 GitHub 仓库
-- [ ] Release 附件只包含 `dist/*.zip` 及其 `.sha256`，并附带上游 HMCL 与 OpenJFX 的许可声明
+- [ ] Release 附件只包含 `dist/*.zip` 及其 `.sha256`；`scripts/release.sh` 会校验 zip 内是否含 `LICENSE`、`NOTICE.md` 与 `licenses/OpenJFX-GPLv2-CE.txt`
+- [ ] 若使用 `--native-titlebar` 构建，jar 内必须含 `META-INF/MODIFIED-NOTICE.txt`，且修改日期与 Release 说明一致

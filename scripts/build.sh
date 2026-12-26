@@ -104,6 +104,7 @@ if [ "$NATIVE_TITLEBAR" = "1" ]; then
   python3 "$ROOT/scripts/patch_macos_titlebar.py" \
     --input "$JAR_SRC" --output "$BUILD_DIR/HMCL-native.jar" --style UNIFIED
   cp "$BUILD_DIR/HMCL-native.jar" "$CONTENTS/Resources/HMCL.jar"
+  python3 "$ROOT/scripts/stamp_modified_jar.py" "$CONTENTS/Resources/HMCL.jar"
 else
   cp "$JAR_SRC" "$CONTENTS/Resources/HMCL.jar"
 fi
@@ -112,6 +113,12 @@ for f in "${FX_JARS[@]}"; do
 done
 cp "$ROOT/assets/hmcl.icns" "$CONTENTS/Resources/hmcl.icns"
 cp "$ROOT/assets/hmcl.png" "$CONTENTS/Resources/hmcl.png"
+
+# 许可证与声明随应用本体一起分发，避免只拿到 .app 时丢失许可文本。
+mkdir -p "$CONTENTS/Resources/licenses"
+cp "$ROOT/LICENSE" "$CONTENTS/Resources/licenses/LICENSE"
+cp "$ROOT/NOTICE.md" "$CONTENTS/Resources/licenses/NOTICE.md"
+cp "$ROOT/licenses/OpenJFX-GPLv2-CE.txt" "$CONTENTS/Resources/licenses/OpenJFX-GPLv2-CE.txt"
 
 echo "[4/5] 隐私与体积自检..."
 # 确保构建产物不含任何运行时数据、账号、整合包

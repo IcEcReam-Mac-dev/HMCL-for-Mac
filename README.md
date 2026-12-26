@@ -1,5 +1,7 @@
 # HMCL for Mac
 
+**English** | [简体中文](README.zh-CN.md)
+
 An unofficial **macOS arm64 custom build of [Hello Minecraft! Launcher](https://github.com/HMCL-dev/HMCL) 3.16.4**, built around a custom native launcher that keeps MetalFrame / LSFG `DYLD_INSERT_LIBRARIES` injection alive from launch all the way to the Minecraft game process.
 
 > **Unofficial build**: this repository is not the official HMCL repository and does not distribute upstream `HMCL.jar`, JavaFX, modpacks, game assets, or any account data. It also does **not** bundle any frame-generation library. See [License & Credits](NOTICE.md).

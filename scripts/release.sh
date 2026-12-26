@@ -52,12 +52,12 @@ if unzip -Z1 "$ZIP" | grep -qE '(^|/)HMCL\.jar$'; then
 fi
 
 rm -rf "$STAGE"
-shasum -a 256 "$ZIP" > "$SHA"
+(cd "$DIST_DIR" && shasum -a 256 "$(basename "$ZIP")" > "$(basename "$SHA")")
 
 echo "完成："
 ls -lh "$ZIP" "$SHA"
 echo ""
 echo "校验命令："
-echo "  shasum -a 256 -c \"$SHA\""
+echo "  (cd dist && shasum -a 256 -c \"$(basename "$SHA")\")"
 echo ""
 echo "上传前请再次确认：仓库中不存在 data/、modpacks/、*.zip、accounts.json。"

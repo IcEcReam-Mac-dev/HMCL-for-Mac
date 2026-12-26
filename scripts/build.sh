@@ -142,8 +142,10 @@ echo ""
 echo "构建完成：$APP"
 du -sh "$APP"
 echo ""
-echo "诊断测试："
-"$CONTENTS/MacOS/$APP_NAME" --launcher-check || true
+echo "诊断测试（数据目录指向临时位置，避免在 .app 内留下运行痕迹）："
+rm -rf "$BUILD_DIR/.launcher-check-data"
+HMCL_DATA_DIR="$BUILD_DIR/.launcher-check-data" "$CONTENTS/MacOS/$APP_NAME" --launcher-check || true
+rm -rf "$BUILD_DIR/.launcher-check-data"
 echo ""
 echo "提示：若从网络下载后被 Gatekeeper 拦截，执行："
 echo "  xattr -cr \"$APP\""
